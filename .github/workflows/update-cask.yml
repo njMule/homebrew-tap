@@ -1,0 +1,60 @@
+name: Update cask
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "35 */4 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: Update njmule cask
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check latest release and update cask
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh release view --repo njMule/njMule --json tagName --jq .tagName)"
+          latest="${tag#v}"
+          current="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/njmule.rb)"
+          echo "Current: ${current}, Latest: ${latest}"
+          if [[ -z "$latest" || "$latest" == "$current" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          asset="njmule-${latest}-macos-arm64.dmg"
+          sums="$(gh release download "$tag" --repo njMule/njMule --pattern SHA256SUMS --output -)"
+          sha="$(printf '%s\n' "$sums" | awk -v f="$asset" '$2 == f { print $1 }')"
+          if [[ ! "$sha" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "Could not find SHA-256 for ${asset} in SHA256SUMS" >&2
+            exit 1
+          fi
+
+          VERSION="$latest" SHA="$sha" ruby -pi -e '
+            sub(/^  version ".*"$/, "  version \"#{ENV.fetch("VERSION")}\"")
+            sub(/^  sha256 ".*"$/, "  sha256 \"#{ENV.fetch("SHA")}\"")
+          ' Casks/njmule.rb
+
+          tap_dir="$(brew --repository)/Library/Taps/njmule/homebrew-tap"
+          mkdir -p "$(dirname "$tap_dir")"
+          ln -s "$PWD" "$tap_dir"
+          brew style njmule/tap/njmule
+          brew audit --cask --strict njmule/tap/njmule
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "version=${latest}" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push update
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/njmule.rb
+          git commit -m "chore: update njmule to ${{ steps.check.outputs.version }}"
+          git push origin main
