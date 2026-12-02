@@ -23,4 +23,4 @@ jobs:
           ln -s "$PWD" "$tap_dir"
           brew style njmule/tap/njmule
           brew trust njmule/tap
-          brew audit --cask --strict --os=ventura --arch=arm64 njmule/tap/njmule
+          brew audit --cask --strict --os=ventura --arch=arm njmule/tap/njmule
