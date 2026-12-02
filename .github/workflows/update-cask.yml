@@ -46,6 +46,7 @@ jobs:
           mkdir -p "$(dirname "$tap_dir")"
           ln -s "$PWD" "$tap_dir"
           brew style njmule/tap/njmule
+          brew trust njmule/tap
           brew audit --cask --strict --os=ventura --arch=arm64 njmule/tap/njmule
 
           echo "changed=true" >> "$GITHUB_OUTPUT"
