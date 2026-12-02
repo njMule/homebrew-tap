@@ -12,13 +12,14 @@ permissions:
 jobs:
   audit:
     name: Audit cask
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Tap local repository and audit
         run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           tap_dir="$(brew --repository)/Library/Taps/njmule/homebrew-tap"
           mkdir -p "$(dirname "$tap_dir")"
           ln -s "$PWD" "$tap_dir"
           brew style njmule/tap/njmule
-          brew audit --cask --strict njmule/tap/njmule
+          brew audit --cask --strict --os=ventura --arch=arm64 njmule/tap/njmule

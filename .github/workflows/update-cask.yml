@@ -11,7 +11,7 @@ permissions:
 jobs:
   update:
     name: Update njmule cask
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check latest release and update cask
@@ -19,6 +19,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           tag="$(gh release view --repo njMule/njMule --json tagName --jq .tagName)"
           latest="${tag#v}"
           current="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/njmule.rb)"
@@ -45,7 +46,7 @@ jobs:
           mkdir -p "$(dirname "$tap_dir")"
           ln -s "$PWD" "$tap_dir"
           brew style njmule/tap/njmule
-          brew audit --cask --strict njmule/tap/njmule
+          brew audit --cask --strict --os=ventura --arch=arm64 njmule/tap/njmule
 
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "version=${latest}" >> "$GITHUB_OUTPUT"
