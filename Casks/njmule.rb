@@ -15,7 +15,7 @@ cask "njmule" do
 
   auto_updates true
   depends_on arch: :arm64
-  depends_on macos: ">= :ventura"
+  depends_on macos: :ventura
 
   app "njMule.app"
   binary "#{appdir}/njMule.app/Contents/MacOS/njmule"
