@@ -1,6 +1,6 @@
 cask "njmule" do
-  version "0.8.0"
-  sha256 "51ef93bd12b51f9d98c45e8286626ded5e10b9cb2bce82111733d2d1b5afd9b5"
+  version "0.9.0"
+  sha256 "a7aaf494d3ce82c1d1a77491ccf1ec31f0cac26ffd43dbcda1d98cb21511e052"
 
   url "https://github.com/njMule/njMule/releases/download/v#{version}/njmule-#{version}-macos-arm64.dmg",
       verified: "github.com/njMule/njMule/"
